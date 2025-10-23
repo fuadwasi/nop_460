@@ -1,0 +1,77 @@
+﻿@model CompanyModel
+
+@using Nop.Plugin.Apollo.Manager.Services
+
+@inject IApolloManagerService apolloManagerService
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+
+@{
+    var isSupervisor = await apolloManagerService.IsSupervisorAsync();
+
+    var customer = await workContext.GetCurrentCustomerAsync();
+
+    const string hideInfoBlockAttributeName = "CustomerPage.HideInfoBlock";
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideInfoBlockAttributeName);
+
+    const string hideCompanyInfoBlockAttributeName = "CustomerPage.HideCompanyInfoBlock";
+    var hideCompanyInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideCompanyInfoBlockAttributeName);
+
+    const string hideOrdersBlockAttributeName = "CustomerPage.HideOrdersBlock";
+    var hideOrdersBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideOrdersBlockAttributeName, defaultValue: true);
+
+    const string hideAddressesBlockAttributeName = "CustomerPage.HideAddressesBlock";
+    var hideAddressesBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideAddressesBlockAttributeName, defaultValue: true);
+
+    const string hideShoppingCartAndWishlistBlockAttributeName = "CustomerPage.HideShoppingCartAndWishlistBlock";
+    var hideShoppingCartAndWishlistBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideShoppingCartAndWishlistBlockAttributeName, defaultValue: true);
+
+    const string hideActivityLogBlockAttributeName = "CustomerPage.HideActivityLogBlock";
+    var hideActivityLogBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideActivityLogBlockAttributeName, defaultValue: true);
+
+    const string hidePlaceOrderBlockAttributeName = "CustomerPage.HidePlaceOrderBlock";
+    var hidePlaceOrderBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hidePlaceOrderBlockAttributeName, defaultValue: true);
+
+    const string hideBackInStockSubscriptionsBlockAttributeName = "CustomerPage.HideBackInStockSubscriptionsBlock";
+    var hideBackInStockSubscriptionsBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideBackInStockSubscriptionsBlockAttributeName, defaultValue: true);
+
+    const string hideRewardPointsBlockAttributeName = "CustomerPage.HideRewardPointsBlock";
+    var hideRewardPointsBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideRewardPointsBlockAttributeName, defaultValue: true);
+
+    const string hideCustomerAttributesBlockName = "CustomerPage.HideCustomerAttributesBlock";
+    var hideCustomerAttributesBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideCustomerAttributesBlockName, defaultValue: true);
+
+}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <nop-cards id="customer-cards">
+                <nop-card asp-name="customer-companyinfo" asp-icon="fas fa-info" asp-title="@T("Plugins.Apollo.Manager.Employee.CompanyInfo")" asp-hide-block-attribute-name="@hideCompanyInfoBlockAttributeName" asp-hide="@hideCompanyInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Customer/_CreateOrUpdate.CompanyInfo.cshtml", Model)</nop-card>
+                <nop-card asp-name="customer-info" asp-icon="fas fa-info" asp-title="@T("Plugins.Apollo.Manager.Employee.Info")" asp-hide-block-attribute-name="@hideInfoBlockAttributeName" asp-hide="@hideInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Customer/_CreateOrUpdate.Info.cshtml", Model)</nop-card>
+                @if (Model.Id > 0)
+                {
+                    @if (Model.CustomerAttributes.Count > 0)
+                    {
+                        <nop-card asp-name="customer-companyattributes" asp-icon="far fa-address-book" asp-title="@T("Plugins.Apollo.Manager.Customers.CustomerAttributes")" asp-hide-block-attribute-name="@hideCustomerAttributesBlockName" asp-hide="@hideCustomerAttributesBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Customer/_CreateOrUpdate.CustomerAttributes.cshtml", Model.CustomerAttributes)</nop-card>
+                    }
+                    <nop-card asp-name="customer-orders" asp-icon="fas fa-cart-plus" asp-title="@T("Admin.Customers.Customers.Orders")" asp-hide-block-attribute-name="@hideOrdersBlockAttributeName" asp-hide="@hideOrdersBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Customer/_CreateOrUpdate.Customer.Orders.cshtml", Model)</nop-card>
+                    <nop-card asp-name="customer-address" asp-icon="far fa-address-book" asp-title="@T("Admin.Customers.Customers.Addresses")" asp-hide-block-attribute-name="@hideAddressesBlockAttributeName" asp-hide="@hideAddressesBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Customer/_CreateOrUpdate.Addresses.cshtml", Model)</nop-card>
+                    @if (isSupervisor)
+                    {
+                        <nop-card asp-name="customer-cart" asp-icon="fas fa-shopping-cart" asp-title="@T("Admin.Customers.Customers.ShoppingCartAndWishlist")" asp-hide-block-attribute-name="@hideShoppingCartAndWishlistBlockAttributeName" asp-hide="@hideShoppingCartAndWishlistBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Shared/_CreateOrUpdate.CurrentShoppingCart.cshtml", Model)</nop-card>
+                        <nop-card asp-name="customer-activitylog" asp-icon="fas fa-list-alt" asp-title="@T("Admin.Customers.Customers.ActivityLog")" asp-hide-block-attribute-name="@hideActivityLogBlockAttributeName" asp-hide="@hideActivityLogBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Shared/_CreateOrUpdate.ActivityLog.cshtml", Model)</nop-card>
+                        <nop-card asp-name="customer-impersonate" asp-icon="fas fa-shopping-basket" asp-title="@T("Admin.Customers.Customers.Impersonate")" asp-hide-block-attribute-name="@hidePlaceOrderBlockAttributeName" asp-hide="@hidePlaceOrderBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Shared/_CreateOrUpdate.Impersonate.cshtml", Model)</nop-card>
+                        <nop-card asp-name="customer-backinstock" asp-icon="fas fa-plus-square" asp-title="@T("Admin.Customers.Customers.BackInStockSubscriptions")" asp-hide-block-attribute-name="@hideBackInStockSubscriptionsBlockAttributeName" asp-hide="@hideBackInStockSubscriptionsBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Shared/_CreateOrUpdate.BackInStockSubscriptions.cshtml", Model)</nop-card>
+                    }
+                }
+
+                @if (Model.DisplayRewardPointsHistory)
+                {
+                    <nop-card asp-name="customer-notes" asp-icon="fas fa-coins" asp-title="@T("Admin.Customers.Customers.RewardPoints")" asp-hide-block-attribute-name="@hideRewardPointsBlockAttributeName" asp-hide="@hideRewardPointsBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Organisation/Shared/_CreateOrUpdate.RewardPoints.cshtml", Model)</nop-card>
+                }
+            </nop-cards>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,126 @@
+﻿@model (string WidgetZone, int Id)
+
+@using Microsoft.AspNetCore.Http
+@using Nop.Plugin.Apollo.Manager.Services
+@using Nop.Plugin.Apollo.Manager.Settings
+
+@inject IHttpContextAccessor httpContextAccessor
+@inject IApolloManagerService apolloManagerService
+@inject ApolloManagerSettings apolloManagerSettings
+@inject IAccountService accountService
+
+@{
+    var allowCreditPurchase = false;
+    if (await accountService.AllowCreditPurchase())
+    {
+        allowCreditPurchase = true;
+    }
+
+    var allowQuoteOrders = false;
+    string url = httpContextAccessor.HttpContext.Request.Path;
+    if (!url.Contains("deferredpayment"))
+        allowQuoteOrders = apolloManagerSettings.AllowQuoteOrders;
+}
+
+<style>
+
+    #manager-buttons-container {
+        margin-top: 10px;
+        margin-bottom: 10px;
+        text-align: center;
+        font-family: verdana;
+    }
+
+    .quote-button {
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 10px;
+        display: inline;
+        height: 50px;
+        background-color: #008000; /* Green */
+        border: none;
+        color: white;
+        padding: 15px 32px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 16px;
+        transition-duration: 0.4s;
+        border-radius: 8px;
+        width: 300px;
+    }
+
+        .quote-button * {
+            cursor: pointer;
+        }
+
+        .quote-button:hover,
+        .quote-button:focus {
+            background-color: #93c47d;
+        }
+
+    .credit-button {
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 10px;
+        display: inline;
+        height: 50px;
+        background-color: #A020F0; /* Purple */
+        border: none;
+        color: white;
+        padding: 15px 32px;
+        text-align: center;
+        text-decoration: none;
+        font-size: 16px;
+        transition-duration: 0.4s;
+        border-radius: 8px;
+        width: 300px;
+    }
+
+        .credit-button * {
+            cursor: pointer;
+        }
+
+        .credit-button:hover,
+        .credit-button:focus {
+            background-color: #b4a7d6;
+        }
+
+    #manager-buttons-description {
+        margin-top: 10px;
+        margin-bottom: 10px;
+        display: block;
+        text-align: center;
+        font-family: verdana;
+        font-weight: bold;
+    }
+
+    .checkout-page .button-1 {
+        background-color: none;
+    }
+
+</style>
+
+@if (allowQuoteOrders || allowCreditPurchase)
+{
+    <div id="manager-buttons-description" class="infoContainertext">
+        <p>@T("Plugins.Apollo.Manager.CustomerInstructions")</p>
+    </div>
+}
+<div id="manager-buttons-container">
+    @if (allowQuoteOrders)
+    {
+        <button type="button" id="quote"
+            onclick="setLocation('@Url.RouteUrl("Manager.CreateQuote")')"
+            class="quote-button">
+            <b>@T("Plugins.Apollo.Manager.Quote.Button")</b>
+        </button>
+    }
+    @if (allowCreditPurchase)
+    {
+        <button type="button" id="creditorder"
+            onclick="setLocation('@Url.RouteUrl("Manager.CreateCreditOrder")')"
+            class="credit-button">
+            <b>@T("Plugins.Apollo.Manager.CreditOrder.Button")</b>
+        </button>
+    }
+</div>

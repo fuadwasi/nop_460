@@ -1,0 +1,88 @@
+﻿@model Nop.Plugin.Apollo.Manager.Models.ApolloManagerCheckoutCompletedModel;
+@using Nop.Web.Framework.Infrastructure;
+@using Nop.Web.Models.Checkout;
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(T("PageTitle.Checkout").Text);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-checkout-page");
+    NopHtml.AppendPageCssClassParts("html-order-completed-page");
+}
+
+<style>
+    .order-completed .details {
+        margin: 0 0 30px;
+        padding: 30px 15px;
+        text-align: center;
+        color: #444;
+        font-size: 20px;
+    }
+
+    .message-error {
+        display: inline-block;
+        text-align: center;
+        font-size: 13px;
+        color: #e4434b;
+        margin-top: 5px;
+        width: 60%;
+    }
+</style>
+
+<div class="page checkout-page order-completed-page">
+    @if (!Model.OnePageCheckoutEnabled)
+    {
+        @await Component.InvokeAsync(typeof(CheckoutProgressViewComponent), new { step = CheckoutProgressStep.Complete })
+    }
+    <div class="page-title">
+        <h1>@T("Checkout.ThankYou")</h1>
+    </div>
+    <div class="page-body checkout-data">
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutCompletedTop, additionalData = Model })
+        <div class="section order-completed">
+            <div class="title">
+                @if (@Model.IsQuote)
+                {
+                    <strong>@T("Plugins.Apollo.Manager.Quote.Processed")</strong>
+                }
+                else
+                {
+                    <strong>@T("Checkout.YourOrderHasBeenSuccessfullyProcessed")</strong>
+                }          
+            </div>
+            <div class="details">
+                <div class="order-number">
+                    @if (@Model.IsQuote)
+                    {
+                        <strong>@T("Plugins.Apollo.Manager.Quote.Number"): @Model.CustomOrderNumber</strong>
+                    }
+                    else
+                    {
+                        <strong>@T("Checkout.OrderNumber"): @Model.CustomOrderNumber</strong>
+                    }
+                </div>
+                <div class="message-error">
+                    <p>@Model.Message</p>
+                </div>
+                <br />
+                <div class="details-link">
+                    @if (@Model.IsQuote)
+                    {
+                        <a href="@Url.RouteUrl("OrderDetails", new { orderID = Model.OrderId })">@T("Plugins.Apollo.Manager.QuoteDetails")</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.RouteUrl("OrderDetails", new { orderID = Model.OrderId })">@T("Checkout.PlacedOrderDetails")</a>
+                    }
+                    
+                </div>
+            </div>
+            <div class="buttons">
+                <input type="button" value="@T("Checkout.ThankYou.Continue")" class="button-1 order-completed-continue-button" onclick="setLocation('@Url.RouteUrl("HomePage")')" />
+            </div>
+        </div>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CheckoutCompletedBottom, additionalData = Model })
+    </div>
+</div>

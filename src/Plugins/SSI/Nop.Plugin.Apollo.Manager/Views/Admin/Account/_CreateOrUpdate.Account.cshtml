@@ -1,0 +1,138 @@
+@model AccountModel
+
+@using System.Text
+
+@{
+    var attributeChangeScriptsBuilder = new StringBuilder();
+    var attributeChangeHandlerFuncName = $"attribute_change_handler_{Model.Id}";
+}
+
+@await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = ApolloManagerWidgetZones.AccountDetailsTop, additionalData = Model })
+<div class="card-body">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="Name" />
+                </div>
+                <div class="col-md-4">
+                    <nop-editor asp-for="Name" asp-required="true" />
+                    <span asp-validation-for="Name"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="Active" />
+                </div>
+                <div class="col-md-3">
+                    <nop-editor asp-for="Active" />
+                    <span asp-validation-for="Active"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="AccountNumber" />
+                </div>
+                <div class="col-md-3">
+                    <nop-editor asp-for="AccountNumber" />
+                    <span asp-validation-for="AccountNumber"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="AccountTypeId" />
+                </div>
+                <div class="col-md-5">
+                    <nop-select asp-for="AccountTypeId" asp-items="Model.AvailableAccountTypes" />
+                    <span asp-validation-for="AccountTypeId"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="ParentId" />
+                </div>
+                <div class="col-md-5">
+                    <nop-select asp-for="ParentId" asp-items="Model.AvailableAccounts" />
+                    <span asp-validation-for="ParentId"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="CreditLimit" />
+                </div>
+                <div class="col-md-4">
+                    <nop-editor asp-for="CreditLimit" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                    <span asp-validation-for="CreditLimit"></span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="LastReconciled" />
+                </div>
+                <div class="col-md-6" style="padding-top:5px">
+                    @Model.LastReconciled
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="InitialBalance" />
+                </div>
+                <div class="col-md-4">
+                    <nop-editor asp-for="InitialBalance" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                    <span asp-validation-for="InitialBalance"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="OpeningBalance" />
+                </div>
+                <div class="col-md-4">
+                    <nop-editor asp-for="OpeningBalance" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                    <span asp-validation-for="OpeningBalance"></span>
+                </div>
+            </div>
+            <div class="form-group row">
+                <div class="col-md-6">
+                    <nop-label asp-for="CurrentBalance" />
+                </div>
+                <div class="col-md-4">
+                    <div class="col-md-6" style="padding-top:5px">
+                        <span id="CurrentBalance"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="Description" />
+        </div>
+        <div class="col-md-6">
+            <nop-textarea asp-for="Description" />
+            <span asp-validation-for="Description"></span>
+        </div>
+    </div>
+</div>
+@await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = ApolloManagerWidgetZones.AccountDetailsBottom, additionalData = Model })
+<script asp-location="Footer">
+
+    // Update the count down every 1 second
+    var timer = setInterval(function () {
+
+        // Time calculations for days, hours, minutes and seconds
+        var openingBalance = $("#@Html.IdFor(model => model.OpeningBalance)").val()
+
+        $.ajax({
+            url: '/CalculateAccountBalance',
+            data: { accountId: @Model.Id, openingBalance: openingBalance },
+            dataType: "json",
+            success: function (data) {
+                document.getElementById("CurrentBalance").innerHTML = data.AccountBalance;
+            }
+        });
+
+    }, 2000);
+
+</script>

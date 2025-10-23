@@ -1,0 +1,42 @@
+@model AccountModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugins.Apollo.Manager.Account.Edit").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.Account");
+}
+
+<form asp-controller="Account" asp-action="EditAccount" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Apollo.Manager.Account.Edit") - @Model.Name
+            <small>
+                <i class="far fa-arrow-circle-left"></i>
+                <a asp-action="AccountList">@T("Plugins.Apollo.Manager.Account.BackToList")</a>
+            </small>
+        </h1>
+        <div class="float-right">
+            <a asp-action="AccountReport" asp-route-accountId="@Model.Id" class="btn btn-info">
+                <i class="far fa-file-pdf"></i>@T("Plugins.Apollo.Manager.Account.Report")
+            </a>
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.Save")
+            </button>
+            <button type="submit" name="save-continue" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.SaveContinue")
+            </button>
+            <span id="account-delete" class="btn bg-red">
+                <i class="far fa-trash-alt"></i>
+                @T("Admin.Common.Delete")
+            </span>
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = ApolloManagerWidgetZones.AccountDetailsButtons, additionalData = Model })
+        </div>
+    </div>
+    @await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Account/_CreateOrUpdate.cshtml", Model)
+</form>
+<nop-delete-confirmation asp-model-id="@Model.Id" asp-button-id="account-delete" asp-action="DeleteAccount" />

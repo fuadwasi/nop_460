@@ -1,0 +1,405 @@
+﻿@model ReceiptSearchModel
+
+@inject IStoreService storeService
+
+@using Nop.Services.Stores
+@using Nop.Plugin.Apollo.Manager.Domain.Orders
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.PageTitle = T("Plugins.Apollo.Manager.Receipt").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.Payment");
+
+    var editPath = "~/Admin/Company/Edit";
+}
+
+@{
+    const string hideSearchBlockAttributeName = "ReceiptsPage.HideSearchBlock";
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideSearchBlockAttributeName);
+}
+
+<form asp-controller="Payment" asp-action="List" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Apollo.Manager.Receipt")
+        </h1>
+        <div class="float-right">
+            <button type="button" id="mark-as-paid-selected" class="btn btn-primary">
+                <i class="fas fa-dollar-sign"></i>
+                @T("Admin.Orders.Fields.MarkAsPaid")
+            </button>
+            <div class="btn-group">
+                <button type="button" class="btn btn-success">
+                    <i class="fas fa-download"></i>
+                    @T("Admin.Common.Export")
+                </button>
+                <button type="button" class="btn btn-success dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-item">
+                        <button type="button" id="exportexcel-selected">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.ExportToExcel.Selected")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-info">
+                    <i class="far fa-file-pdf"></i>
+                    @T("Admin.Orders.PdfInvoices")
+                </button>
+                <button type="button" class="btn btn-info dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-item">
+                        <button type="button" id="pdf-invoice-selected">
+                            @T("Plugins.Apollo.Manager.Pdf.Orders")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.OrderListButtons })
+        </div>
+    </div>
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+                <div class="cards-group">
+                    <div class="card card-default card-search">
+                        <div class="card-body">
+                            <div class="row search-row @(!hideSearchBlock ? "opened" : "")" data-hideAttribute="@hideSearchBlockAttributeName">
+                                <div class="search-text">@T("Admin.Common.Search")</div>
+                                <div class="icon-search"><i class="fas fa-search" aria-hidden="true"></i></div>
+                                <div class="icon-collapse"><i class="far fa-angle-@(!hideSearchBlock ? "up" : "down")" aria-hidden="true"></i></div>
+                            </div>
+                            <div class="search-body @(hideSearchBlock ? "closed" : "")">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="StartDate" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="StartDate" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="EndDate" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="EndDate" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="DueNow" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="DueNow" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="PaymentStatusIds" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-select asp-for="PaymentStatusIds" asp-items="Model.AvailablePaymentStatuses" asp-multiple="true" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row" @(Model.AvailablePaymentMethods.SelectionIsNotPossible() ? Html.Raw("style='display: none;'") : null)>
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="PaymentMethodSystemName" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-select asp-for="PaymentMethodSystemName" asp-items="Model.AvailablePaymentMethods" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="GoDirectlyToCustomOrderNumber" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="input-group input-group-short">
+                                                    <nop-editor asp-for="GoDirectlyToCustomOrderNumber" />
+                                                    <span class="input-group-append">
+                                                        <button type="submit" id="go-to-order-by-number" name="go-to-order-by-number" class="btn btn-info btn-flat">
+                                                            @T("Admin.Common.Go")
+                                                        </button>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="text-center col-12">
+                                        <button type="button" id="search-orders" class="btn btn-primary btn-search">
+                                            <i class="fas fa-search"></i>
+                                            @T("Admin.Common.Search")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card card-default card-details">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="CreditLimit" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="col-md-6" style="padding-top:5px">
+                                                @Model.CreditLimit
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="PaymentTerms" />
+                                        </div>
+                                        <div class="col-md-8">
+                                            <div class="col-md-6" style="padding-top:5px">
+                                                @Model.PaymentTerms
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-7">
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="CurrentBalance" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="col-md-6" style="padding-top:5px">
+                                                <span id="CurrentBalance"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group row">
+                                        <div class="col-md-4">
+                                            <nop-label asp-for="PaymentAmount" />
+                                        </div>
+                                        <div class="col-md-4">
+                                            <nop-editor asp-for="PaymentAmount" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                                            <span asp-validation-for="PaymentAmount"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card card-default">
+                        <div class="card-body">
+                            @{
+                                var gridModel = new DataTablesModel
+                                {
+                                    Name = "orders-grid",
+                                    UrlRead = new DataUrl("ReceiptList", "Payment", 
+                                        new RouteValueDictionary { [nameof(Model.CustomerId)] = Model.CustomerId, 
+                                            [nameof(Model.PaymentTermsDays)] = Model.PaymentTermsDays }),
+                                    SearchButtonId = "search-orders",
+                                    Length = Model.PageSize,
+                                    LengthMenu = Model.AvailablePageSizes,
+                                    Filters = new List<FilterParameter>
+                                    {
+                                        new FilterParameter(nameof(Model.StartDate), typeof(DateTime?)),
+                                        new FilterParameter(nameof(Model.EndDate), typeof(DateTime?)),
+                                        new FilterParameter(nameof(Model.PaymentStatusIds)),
+                                        new FilterParameter(nameof(Model.PaymentMethodSystemName)),
+                                        new FilterParameter(nameof(Model.DueNow), typeof(bool)),
+                                        new FilterParameter(nameof(Model.PaymentTermsDays)),
+                                    }
+                                };
+                                gridModel.ColumnCollection = new List<ColumnProperty>
+                                {
+                                    new ColumnProperty(nameof(ReceiptModel.Id))
+                                    {
+                                        IsMasterCheckBox = true,
+                                        Render = new RenderCheckBox("checkbox_orders"),
+                                        ClassName =  NopColumnClassDefaults.CenterAll,
+                                        Width = "50"
+                                    },
+                                    new ColumnProperty(nameof(ReceiptModel.CustomOrderNumber))
+                                    {
+                                        Title = T("Admin.Orders.Fields.CustomOrderNumber").Text,
+                                        Width = "80"
+                                    }
+                                };
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.OrderStatus))
+                                {
+                                    Title = T("Admin.Orders.Fields.OrderStatus").Text,
+                                    Width = "100"
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.PaymentStatus))
+                                {
+                                    Title = T("Admin.Orders.Fields.PaymentStatus").Text,
+                                    Width = "100"
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.CreatedOn))
+                                {
+                                    Title = T("Admin.Orders.Fields.CreatedOn").Text,
+                                    Width = "120",
+                                    Render = new RenderDate()
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.InvoiceDue))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.Orders.InvoiceDue").Text,
+                                    Width = "120",
+                                    Render = new RenderDate()
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.OrderTotal))
+                                {
+                                    Title = T("Admin.Orders.Fields.OrderTotal").Text,
+                                    Width = "100",
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(ReceiptModel.Id))
+                                {
+                                    Title = T("Admin.Common.View").Text,
+                                    Width = "50",
+                                    ClassName = NopColumnClassDefaults.Button,
+                                    Render = new RenderButtonView(new DataUrl("~/Admin/Payment/EditOrder/"))
+                                });
+                            }
+
+                            @await Html.PartialAsync("Table", gridModel)
+
+                            <script>
+                                $(document).ready(function () {
+                                    $("#@Html.IdFor(model => model.GoDirectlyToCustomOrderNumber)").keydown(
+                                        function (event) {
+                                            if (event.keyCode === 13) {
+                                                $("#go-to-order-by-number").click();
+                                                return false;
+                                            }
+                                        });
+                                });
+                            </script>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+@*Mark as Paid*@
+<form asp-controller="Payment" asp-action="MarkAsPaidSelected" method="post" id="mark-as-paid-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+<script>
+    $(document).ready(function () {
+        $('#mark-as-paid-selected').click(function (e) {
+            e.preventDefault();
+
+            // Time calculations for days, hours, minutes and seconds
+            var paymentAmount = $("#@Html.IdFor(model => model.PaymentAmount)").val()
+
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#MarkAsPaidSelected-info').text("@T("Admin.Orders.NoOrders")");
+                $("#MarkAsPaidSelected").click();
+            }
+            else {
+                var actionIds = paymentAmount + "$" + @Model.Id + ":" + ids;
+                $('#mark-as-paid-selected-form #selectedIds').val(actionIds);
+                $('#mark-as-paid-selected-form').submit();
+                updateTable('#orders-grid');
+            }
+            return false;
+        });
+    });
+</script>
+<nop-alert asp-alert-id="MarkAsPaidSelected" />
+
+@*export selected (Excel). We don't use GET approach because it's limited to 2K-4K chars and won't work for large number of entities*@
+<form asp-controller="Payment" asp-action="ExportExcelSelected" method="post" id="export-excel-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+<script>
+    $(document).ready(function () {
+        $('#exportexcel-selected').click(function (e) {
+            e.preventDefault();
+
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#exportExcelSelected-info').text("@T("Admin.Orders.NoOrders")");
+                $("#exportExcelSelected").click();
+            }
+            else {
+                var actionIds = @Model.Id + ":" + ids;
+                $('#export-excel-selected-form #selectedIds').val(actionIds);
+                $('#export-excel-selected-form').submit();
+                updateTable('#orders-grid');
+            }
+            return false;
+        });
+    });
+</script>
+<nop-alert asp-alert-id="exportExcelSelected" />
+
+@*Print packaging slips selected (XML). We don't use GET approach because it's limited to 2K-4K chars and won't work for large number of entities*@
+<form asp-controller="Payment" asp-action="PdfInvoiceSelected" method="post" id="pdf-invoice-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+<script>
+    $(document).ready(function () {
+        $('#pdf-invoice-selected').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#pdfInvoiceSelected-info').text("@T("Admin.Orders.NoOrders")");
+                $("#pdfInvoiceSelected").click();
+            }
+            else {
+                var actionIds = @Model.Id + ":" + ids;
+                $('#pdf-invoice-selected-form #selectedIds').val(actionIds);
+                $('#pdf-invoice-selected-form').submit();
+                updateTable('#orders-grid');
+            }
+            return false;
+        });
+    });
+</script>
+<nop-alert asp-alert-id="pdfInvoiceSelected" />
+
+
+<script asp-location="Footer">
+
+    // Update the count down every 1 second
+    var timer = setInterval(function () {
+
+        // Time calculations for days, hours, minutes and seconds
+        var paymentAmount = $("#@Html.IdFor(model => model.PaymentAmount)").val()
+
+        var ids = selectedIds.join(",");
+        if (ids) {
+            if (paymentAmount != "0.00") {
+                $('#calculatePaymentAmount-info').text("@T("Plugins.Apollo.Manager.PayOrders.Error")");
+                $("#calculatePaymentAmount").click();
+            }
+        }
+
+        $.ajax({
+            url: '/CalculatePaymentAmount',
+            data: { paymentAmount: paymentAmount, selectedIds: ids },
+            dataType: "json",
+            success: function (data) {
+                document.getElementById("CurrentBalance").innerHTML = data.CurrentBalance;
+            }
+        });
+
+    }, 2000);
+
+</script>

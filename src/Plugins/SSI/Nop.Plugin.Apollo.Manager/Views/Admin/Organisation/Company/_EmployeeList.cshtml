@@ -1,0 +1,55 @@
+﻿@model CompanyModel
+
+<div class="card-body">
+    @await Html.PartialAsync("Table", new DataTablesModel
+    {
+        Name = "employee-grid",
+        UrlRead = new DataUrl("EmployeeList", "Company", null),
+        Length = Model.CustomerOrderSearchModel.PageSize,
+        LengthMenu = Model.CustomerOrderSearchModel.AvailablePageSizes,
+        ColumnCollection = new List<ColumnProperty>
+        {
+            new ColumnProperty(nameof(CustomerModel.Id))
+            {
+                IsMasterCheckBox = true,
+                Render = new RenderCheckBox("checkbox_customers"),
+                ClassName = NopColumnClassDefaults.CenterAll,
+                Width = "30"
+            },
+            new ColumnProperty(nameof(CustomerModel.FullName))
+            {
+                Title = T("Admin.Customers.Customers.Fields.FullName").Text,
+                Width = "150"
+            },
+            new ColumnProperty(nameof(CustomerModel.Email))
+            {
+                Title = T("Admin.Customers.Customers.Fields.Email").Text,
+                Width = "200"
+            },
+            new ColumnProperty(nameof(CustomerModel.Phone))
+            {
+                Title = T("Admin.Customers.Customers.Fields.Phone").Text,
+                Width = "100"
+            },
+            new ColumnProperty(nameof(CustomerModel.Active))
+            {
+                Title = T("Admin.Customers.Customers.Fields.Active").Text,
+                Width = "70",
+                ClassName = NopColumnClassDefaults.CenterAll,
+                Render = new RenderBoolean()
+            },
+            new ColumnProperty(nameof(CustomerModel.Id))
+            {
+                Title = T("Admin.Common.Edit").Text,
+                Width = "80",
+                ClassName = NopColumnClassDefaults.Button,
+                Render = new RenderButtonEdit(new DataUrl("~/Admin/Company/EditEmployee/", false))
+            }
+        }
+    })
+</div>
+<div class="card-footer">
+    <button asp-action="CreateEmployee" id="btnAddNewRecord" class="btn btn-primary">
+        @T("Plugins.Apollo.Manager.Employee.AddNew")
+    </button>
+</div>

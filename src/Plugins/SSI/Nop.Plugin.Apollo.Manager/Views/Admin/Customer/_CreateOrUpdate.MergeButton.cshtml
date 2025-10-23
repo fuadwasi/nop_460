@@ -1,0 +1,21 @@
+﻿@model CustomerModel
+
+@using Nop.Plugin.Apollo.Manager
+
+<input type="submit" id="btnAddNewProductTypeExtensionSettings" class="btn btn-primary"
+       value="@T("Plugins.Apollo.Manager.Customers.MergeCustomers")"
+       onclick="javascript:OpenWindow('@(Url.RouteUrl(@ApolloManagerDefaults.SelectCustomerRouteName) + "?id=" + @Model.Id.ToString() +"&btnId=btnRefreshOrders")', 800, 700, true); return false;" />
+
+<input type="submit" id="btnRefreshOrders" style="display:none" />
+
+<script>
+    $(document).ready(function () {
+        $('#btnRefreshOrders').click(function () {
+            //refresh grid
+            updateTable('#order-grid');
+
+            //return false to don't reload a page
+            return false;
+        });
+    });
+</script>

@@ -1,0 +1,232 @@
+﻿@model AccountModel
+
+@using Nop.Services.Stores
+
+@inject IStoreService storeService
+
+@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Account/_CreateOrUpdate.TransactionHeader.cshtml", Model)
+
+<div class="card-body">
+    <div class="search-body">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="form-group row">
+                    <div class="col-sm-6">
+                        <nop-label asp-for="TransactionSearchModel.TransactionTypeId" />
+                    </div>
+                    <div class="col-sm-6">
+                        <nop-select asp-for="TransactionSearchModel.TransactionTypeId" 
+                            asp-items="Model.TransactionSearchModel.AvailableTransactionTypes" width="300px" />
+                        <span asp-validation-for="TransactionSearchModel.TransactionTypeId"></span>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-sm-6">
+                        <nop-label asp-for="TransactionSearchModel.ReconcileTypeId" />
+                    </div>
+                    <div class="col-sm-6">
+                        <nop-select asp-for="TransactionSearchModel.ReconcileTypeId"
+                                    asp-items="Model.TransactionSearchModel.AvailableReconcileTypes" width="300px" />
+                        <span asp-validation-for="TransactionSearchModel.ReconcileTypeId"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group row">
+                    <div class="col-md-4">
+                        <nop-label asp-for="TransactionSearchModel.SearchTransactionDate" />
+                    </div>
+                    <div class="col-md-8">
+                        <nop-editor asp-for="TransactionSearchModel.SearchTransactionDate" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <div class="col-md-4">
+                        <nop-label asp-for="TransactionSearchModel.SearchMin" />
+                    </div>
+                    <div class="col-md-4">
+                        <nop-editor asp-for="TransactionSearchModel.SearchMin" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                    </div>
+                    <div class="col-md-4">
+                        <nop-editor asp-for="TransactionSearchModel.SearchMax" asp-postfix="@Model.PrimaryStoreCurrencyCode" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="text-center col-12">
+                <button type="button" id="search-transactions" class="btn btn-primary btn-search">
+                    <i class="fas fa-search"></i>
+                    @T("Admin.Common.Search")
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card card-default">
+    @{
+        var gridModel = new DataTablesModel
+        {
+            Name = "TransactionList-grid",
+            UrlRead = new DataUrl("TransactionList", "Transaction", 
+                new RouteValueDictionary { [nameof(Model.TransactionSearchModel.AccountId)] = Model.TransactionSearchModel.AccountId }),
+            UrlDelete = new DataUrl("DeleteTransaction", "Transaction", null),
+            SearchButtonId = "search-transactions",
+            Length = Model.TransactionSearchModel.PageSize,
+            LengthMenu = Model.TransactionSearchModel.AvailablePageSizes,
+            Filters = new List<FilterParameter>
+            {
+                new FilterParameter(nameof(Model.TransactionSearchModel.TransactionTypeId), nameof(Model.TransactionSearchModel)),
+                new FilterParameter(nameof(Model.TransactionSearchModel.SearchTransactionDate), nameof(Model.TransactionSearchModel)),
+                new FilterParameter(nameof(Model.TransactionSearchModel.ReconcileTypeId), nameof(Model.TransactionSearchModel)),
+                new FilterParameter(nameof(Model.TransactionSearchModel.SearchMin), nameof(Model.TransactionSearchModel)),
+                new FilterParameter(nameof(Model.TransactionSearchModel.SearchMax), nameof(Model.TransactionSearchModel)),
+            }
+        };
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.Id))
+        {
+            IsMasterCheckBox = true,
+            Render = new RenderCheckBox("checkbox_transactions"),
+            ClassName = NopColumnClassDefaults.CenterAll,
+            Width = "30"
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.TransactionTypeId))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.TransactionTypeId").Text,
+            Width = "100",
+            ClassName =  NopColumnClassDefaults.CenterAll,
+            Render = new RenderCustom("renderColumnTransactionType")
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.Description))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.Description").Text,
+            Width = "250"
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.AmountFormated))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.Amount").Text,
+            Width = "80"
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.TransactionDate))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.TransactionDate").Text,
+            ClassName = NopColumnClassDefaults.CenterAll,
+            Width = "130",
+            Render = new RenderDate()
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.TransactionStatus))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.Reconciled").Text,
+            Width = "70",
+            ClassName =  NopColumnClassDefaults.CenterAll,
+            Render = new RenderCustom("renderColumnTransactionStatus")
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.PaymentId))
+        {
+            Title = T("Plugins.Apollo.Manager.Fields.PaymentId").Text,
+            ClassName = NopColumnClassDefaults.CenterAll,
+            Width = "70"
+        });
+        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(TransactionModel.Id))
+        {
+            Title = T("Admin.Common.Edit").Text,
+            ClassName = NopColumnClassDefaults.Button,
+            Width = "60",
+            Render = new RenderCustom("renderColumnTransactionEdit")
+        });
+        @await Html.PartialAsync("Table", gridModel)
+    }
+    </div>
+    <div class="card-body">
+        <div class="panel-footer">
+            <input type="submit" id="btnAddNewTransaction" class="btn btn-primary" value="@T("Plugins.Apollo.Manager.Transaction.AddNew")"
+                   onclick="javascript:OpenWindow('@(Url.RouteUrl("Nop.Plugin.Apollo.Manager.AccountTransactionCreate") + "?id="+ @Model.Id + "&btnId=btnRefreshTransactions")', 800, 600, true); return false;" />
+            <input type="submit" id="btnRefreshTransactions" style="display:none" />
+        </div>
+    </div>
+</div>
+<script>
+    function renderColumnTransactionStatus(data, type, row, meta) {
+        var color;
+        switch (row.TransactionStatus) {
+            case true:
+                color = 'colour30';
+                data = 'True';
+                break;
+            case false:
+                color = 'colour40';
+                data = 'False';
+                break;
+        }
+        return '<span class="grid-report-item ' + color + '">' + data + '</span >';
+    }
+    function renderColumnTransactionType(data, type, row, meta) {
+        var color;
+        switch (row.TransactionTypeId) {
+            case 10:
+                color = 'colour10';
+                data = 'Adjustment';
+                break;
+            case 20:
+                color = 'colour20';
+                data = 'Cancel';
+                break;
+            case 30:
+                color = 'colour30';
+                data = 'Credit';
+                break;
+            case 40:
+                color = 'colour40';
+                data = 'Debit';
+                break;
+            case 50:
+                color = 'colour50';
+                data = 'Discount';
+                break;
+            case 60:
+                color = 'colour60';
+                data = 'Purchase';
+                break;
+            case 70:
+                color = 'colour70';
+                data = 'Payment';
+                break;
+            case 80:
+                color = 'colour80';
+                data = 'Receipt';
+                break;
+            case 90:
+                color = 'colour90';
+                data = 'Refund';
+                break;
+            case 100:
+                color = 'colour100';
+                data = 'Sale';
+                break;
+            case 110:
+                color = 'colour110';
+                data = 'Tax';
+                break;
+            case 120:
+                color = 'colour120';
+                data = 'Transfer';
+                break;
+            case 130:
+                color = 'colour130';
+                data = 'Void';
+                break;
+        }
+        return '<span class="grid-report-item ' + color + '">' + data + '</span >';
+    }
+    function renderColumnTransactionEdit(data, type, row, meta) {
+        return '<button onclick=\"javascript:OpenWindow(\'@Url.RouteUrl("Nop.Plugin.Apollo.Manager.AccountTransactionUpdate")?Id='
+            + data + '&btnId=btnRefreshTransactions\', 800, 600, true); return false;\" class="btn btn-default"><i class="fa fa-pencil"></i>@T("Admin.Common.Edit")</button>';
+    }
+    $(document).ready(function () {
+        $('#btnRefreshTransactions').click(function () {
+            //refresh grid
+            updateTable('#TransactionList-grid');
+            //return false to don't reload a page
+            return false;
+        });
+    });
+</script>

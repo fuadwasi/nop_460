@@ -1,0 +1,25 @@
+﻿@model CompanyAttributeModel
+
+@{
+    const string hideInfoBlockAttributeName = "CompanyAttributePage.HideCommonBlock";
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideInfoBlockAttributeName);
+
+    const string hideValuesBlockAttributeName = "CompanyAttributePage.HideValuesBlock";
+    var hideValuesBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideValuesBlockAttributeName);
+}
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            <nop-cards id="companyattribute-cards">
+                <nop-card asp-name="companyattribute-info" asp-icon="fas fa-info" asp-title="@T("Plugins.Apollo.Manager.CompanyAttributes.Info")" asp-hide-block-attribute-name="@hideInfoBlockAttributeName" asp-hide="@hideInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/CompanyAttribute/_CreateOrUpdate.Info.cshtml", Model)</nop-card>
+                <nop-card asp-name="companyattribute-values" asp-icon="fas fa-check-square" asp-title="@T("Plugins.Apollo.Manager.CompanyAttributes.Values")" asp-hide-block-attribute-name="@hideValuesBlockAttributeName" asp-hide="@hideValuesBlock" asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/CompanyAttribute/_CreateOrUpdate.Values.cshtml", Model)</nop-card>
+                @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.CustomerAttributeDetailsBlock, additionalData = Model })
+            </nop-cards>
+        </div>
+    </div>
+</section>

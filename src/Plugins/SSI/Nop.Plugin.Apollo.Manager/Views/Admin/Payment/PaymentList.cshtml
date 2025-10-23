@@ -1,0 +1,286 @@
+﻿@model PaymentSearchModel
+
+@using System.Globalization;
+@using Nop.Core.Domain.Media
+
+@inject MediaSettings _mediaSettings
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.PageTitle = T("Plugins.Apollo.Manager.Payment").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.Payment");
+}
+
+@{
+    const string hideSearchBlockAttributeName = "PaymentListPage.HideSearchBlock";
+    var hideSearchBlock = await genericAttributeService.GetAttributeAsync<bool>(await workContext.GetCurrentCustomerAsync(), hideSearchBlockAttributeName);
+}
+
+<form asp-controller="Payment" asp-action="List" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Apollo.Manager.Payment")
+        </h1>
+        <div class="float-right">
+            <button type="button" id="account-report-selected" class="btn btn-info">
+                @T("Plugins.Apollo.Manager.Account.Report")
+            </button>
+            <div class="btn-group">
+                <button type="button" class="btn btn-success">
+                    <i class="fas fa-download"></i>
+                    @T("Admin.Common.Export")
+                </button>
+                <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                    <span class="caret"></span>
+                    <span class="sr-only">&nbsp;</span>
+                </button>
+                <ul class="dropdown-menu" role="menu">
+                    <li class="dropdown-item">
+                        <button asp-action="ExportXML" type="submit" name="exportxml-all">
+                            <i class="far fa-file-code"></i>
+                            @T("Admin.Common.ExportToXml.All")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button type="button" id="exportxml-selected">
+                            <i class="far fa-file-code"></i>
+                            @T("Admin.Common.ExportToXml.Selected")
+                        </button>
+                    </li>
+                    <li class="dropdown-divider"></li>
+                    <li class="dropdown-item">
+                        <button asp-action="ExportExcel" type="submit" name="exportexcel-all">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.ExportToExcel.All")
+                        </button>
+                    </li>
+                    <li class="dropdown-item">
+                        <button type="button" id="exportexcel-selected">
+                            <i class="far fa-file-excel"></i>
+                            @T("Admin.Common.ExportToExcel.Selected")
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = AdminWidgetZones.CustomerListButtons })
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="form-horizontal">
+                @await Component.InvokeAsync(typeof(CompanyScopeConfigurationViewComponent))
+                <div class="cards-group">
+                    <div class="card card-default card-search">
+                        <div class="card-body">
+                            <div class="row search-row @(!hideSearchBlock ? "opened" : "")" data-hideAttribute="@hideSearchBlockAttributeName">
+                                <div class="search-text">@T("Admin.Common.Search")</div>
+                                <div class="icon-search"><i class="fas fa-search" aria-hidden="true"></i></div>
+                                <div class="icon-collapse"><i class="far fa-angle-@(!hideSearchBlock ? "up" : "down")" aria-hidden="true"></i></div>
+                            </div>
+                            <div class="search-body @(hideSearchBlock ? "closed" : "")">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchEmail" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="SearchEmail" />
+                                            </div>
+                                        </div>
+                                        @if (Model.UsernamesEnabled)
+                                        {
+                                            <div class="form-group row">
+                                                <div class="col-md-4">
+                                                    <nop-label asp-for="SearchUsername" />
+                                                </div>
+                                                <div class="col-md-8">
+                                                    <nop-editor asp-for="SearchUsername" />
+                                                </div>
+                                            </div>
+                                        }
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchFirstName" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <nop-editor asp-for="SearchFirstName" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchLastName" />
+                                            </div>
+                                            <div class="col-md-6">
+                                                <nop-editor asp-for="SearchLastName" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchOrderId" />
+                                            </div>
+                                            <div class="col-md-4">
+                                                <nop-editor asp-for="SearchOrderId" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="SearchPaymentId" />
+                                            </div>
+                                            <div class="col-md-4">
+                                                <nop-editor asp-for="SearchPaymentId" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="HasCreditAccount" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="HasCreditAccount" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="HasAccountCredit" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="HasAccountCredit" />
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-4">
+                                                <nop-label asp-for="CreditLimitExceeded" />
+                                            </div>
+                                            <div class="col-md-8">
+                                                <nop-editor asp-for="CreditLimitExceeded" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="text-center col-12">
+                                        <button type="button" id="search-customers" class="btn btn-primary btn-search">
+                                            <i class="fas fa-search"></i>
+                                            @T("Admin.Common.Search")
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card card-default">
+                        <div class="card-body">
+                            @{
+                                var gridModel = new DataTablesModel
+                                {
+                                    Name = "customers-grid",
+                                    UrlRead = new DataUrl("PaymentList", "Payment", null),
+                                    SearchButtonId = "search-customers",
+                                    Length = Model.PageSize,
+                                    LengthMenu = Model.AvailablePageSizes,
+                                    Filters = new List<FilterParameter>
+                                    {
+                                        new FilterParameter(nameof(Model.SearchEmail)),
+                                        new FilterParameter(nameof(Model.SearchUsername)),
+                                        new FilterParameter(nameof(Model.SearchFirstName)),
+                                        new FilterParameter(nameof(Model.SearchLastName)),
+                                        new FilterParameter(nameof(Model.SearchOrderId)),
+                                        new FilterParameter(nameof(Model.SearchPaymentId)),
+                                        new FilterParameter(nameof(Model.HasAccountCredit), typeof(bool)),
+                                        new FilterParameter(nameof(Model.HasCreditAccount), typeof(bool)),
+                                        new FilterParameter(nameof(Model.CreditLimitExceeded), typeof(bool)),
+                                    }
+                                };
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.Id))
+                                {
+                                    IsMasterCheckBox = true,
+                                    Render = new RenderCheckBox("checkbox_customers"),
+                                    ClassName = NopColumnClassDefaults.CenterAll,
+                                    Width = "30"
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.Company))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.CompanyName").Text,
+                                    Width = "200",
+                                    Render = new RenderCustom("renderCompany")
+                                });
+                                if (Model.UsernamesEnabled)
+                                {
+                                    gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.Username))
+                                    {
+                                        Title = T("Admin.Customers.Customers.Fields.Username").Text
+                                    });
+                                }
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.YearToDateSales))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.Company.YearToDateSales").Text,
+                                    Width = "100"
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.BalanceUnpaid))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.Company.BalanceUnpaid").Text,
+                                    Width = "100"
+                                }); 
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.AvailableCredit))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.Company.AvailableCredit").Text,
+                                    Width = "100"
+                                });
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.CreditLimit))
+                                {
+                                    Title = T("Plugins.Apollo.Manager.Company.CreditLimit").Text,
+                                    Width = "100"
+                                }); 
+                                gridModel.ColumnCollection.Add(new ColumnProperty(nameof(PaymentModel.Id))
+                                {
+                                    Title = T("Admin.Common.Edit").Text,
+                                    Width = "80",
+                                    ClassName = NopColumnClassDefaults.Button,
+                                    Render = new RenderButtonEdit(new DataUrl("Edit"))
+                                });
+                            }
+                            @await Html.PartialAsync("Table", gridModel)
+
+                            <script>
+                                function renderCompany(data, type, row, meta) {
+                                    return '<span>' + data + '</span >';
+                                }
+                            </script>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>
+
+@*Print packaging slips selected (XML). We don't use GET approach because it's limited to 2K-4K chars and won't work for large number of entities*@
+<form asp-controller="Payment" asp-action="AccountReportSelected" method="post" id="account-report-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+<script>
+    $(document).ready(function () {
+        $('#account-report-selected').click(function (e) {
+            e.preventDefault();
+            var ids = selectedIds.join(",");
+            if (!ids) {
+                $('#accountreportSelected-info').text("@T("Admin.Customers.NoCustomers")");
+                $("#accountreportSelected").click();
+            }
+            else {
+                $('#account-report-selected-form #selectedIds').val(ids);
+                $('#account-report-selected-form').submit();
+                updateTable('#customers-grid');
+            }
+            return false;
+        });
+    });
+</script>
+<nop-alert asp-alert-id="pdfInvoiceSelected" />

@@ -1,0 +1,39 @@
+@model DepartmentModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugins.Apollo.Manager.Department.Edit").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.Department");
+}
+
+<form asp-controller="Department" asp-action="EditDepartment" method="post">
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Apollo.Manager.Department.Edit") - @Model.Name
+            <small>
+                <i class="far fa-arrow-circle-left"></i>
+                <a asp-action="DepartmentList">@T("Plugins.Apollo.Manager.Department.BackToList")</a>
+            </small>
+        </h1>
+        <div class="float-right">
+            <button type="submit" name="save" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.Save")
+            </button>
+            <button type="submit" name="save-continue" class="btn btn-primary">
+                <i class="far fa-save"></i>
+                @T("Admin.Common.SaveContinue")
+            </button>
+            <span id="department-delete" class="btn bg-red">
+                <i class="far fa-trash-alt"></i>
+                @T("Admin.Common.Delete")
+            </span>
+            @await Component.InvokeAsync(typeof(AdminWidgetViewComponent), new { widgetZone = ApolloManagerWidgetZones.DepartmentDetailsButtons, additionalData = Model })
+        </div>
+    </div>
+    @await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Department/_CreateOrUpdateDepartment.cshtml", Model)
+</form>
+<nop-delete-confirmation asp-model-id="@Model.Id" asp-button-id="department-delete" asp-action="DeleteDepartment" />

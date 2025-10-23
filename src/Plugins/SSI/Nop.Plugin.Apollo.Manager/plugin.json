@@ -1,0 +1,11 @@
+﻿{
+  "Group": "Apollo System",
+  "FriendlyName": "ApolloManager",
+  "SystemName": "Apollo.Manager",
+  "Version": "4.60.6.12",
+  "SupportedVersions": [ "4.60" ],
+  "Author": "Select Systems International - www.SelectSystems.com.au",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Apollo.Manager.dll",
+  "Description": "This plugin allows you to maange organisation operations"
+}

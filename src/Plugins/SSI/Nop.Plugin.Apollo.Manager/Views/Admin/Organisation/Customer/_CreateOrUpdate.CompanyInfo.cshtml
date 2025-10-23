@@ -1,0 +1,67 @@
+﻿@model CompanyModel
+
+<div class="card-body">
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="Company" />
+        </div>
+        <div class="col-md-3">
+            <div class="float-left">
+                <label class="col-form-label">
+                    @Model.Company
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="DepartmentId" />
+        </div>
+        <div class="col-md-3">
+            <nop-select asp-for="DepartmentId" asp-items="Model.AvailableDepartments" />
+            <span asp-validation-for="DepartmentId"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="PositionId" />
+        </div>
+        <div class="col-md-3">
+            <nop-select asp-for="PositionId" asp-items="Model.AvailablePositions" />
+            <span asp-validation-for="PositionId"></span>
+        </div>
+    </div>
+    <div class="form-group row">
+        <div class="col-md-3">
+            <nop-label asp-for="IsTaxExempt" />
+        </div>
+        <div class="col-md-3">
+            <div class="float-left">
+                <label class="col-form-label">
+                    @Model.IsTaxExempt
+                </label>
+            </div>
+        </div>
+    </div>
+    @if (Model.DisplayVatNumber)
+    {
+        <div class="form-group row">
+            <div class="col-md-3">
+                <nop-label asp-for="VatNumber" />
+            </div>
+            <div class="col-md-9">
+                <nop-editor asp-for="VatNumber" />
+                <div class="margin-t-5">
+                    (@string.Format(T("Admin.Customers.Customers.Fields.VatNumberStatus").Text, Model.VatNumberStatusNote))
+                    <button type="submit" name="markVatNumberAsValid" class="btn btn-primary">
+                        @T("Admin.Customers.Customers.Fields.VatNumber.MarkAsValid")
+                    </button>
+                    <button type="submit" name="markVatNumberAsInvalid" class="btn btn-danger">
+                        @T("Admin.Customers.Customers.Fields.VatNumber.MarkAsInvalid")
+                    </button>
+                </div>
+                <span asp-validation-for="VatNumber"></span>
+            </div>
+        </div>
+    }
+</div>

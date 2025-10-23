@@ -1,0 +1,26 @@
+﻿@model EntityGroupSearchModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugins.Apollo.Manager.EntityGroup").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugins.Apollo.Manager.EntityGroup");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugins.Apollo.Manager.EntityGroup")
+    </h1>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(CompanyScopeConfigurationViewComponent))
+            @await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/EntityGroup/_EntityGroupRelationships.cshtml")
+        </div>
+    </div>
+</section>
+<nop-alert asp-alert-id="saveModeAlert" asp-alert-message="@T("Admin.Common.Alert.Save.Error")" />

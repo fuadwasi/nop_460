@@ -1,0 +1,78 @@
+@model CompanyAttributeModel
+
+@if (Model.Id > 0)
+{
+    <div class="card-body">
+        @await Html.PartialAsync("Table", new DataTablesModel
+        {
+            Name = "companyattributevalues-grid",
+            UrlRead = new DataUrl("ValueList", "CompanyAttribute", new RouteValueDictionary { [nameof(Model.CompanyAttributeValueSearchModel.CompanyAttributeId)] = Model.CompanyAttributeValueSearchModel.CompanyAttributeId }),
+            UrlDelete = new DataUrl("ValueDelete", "CompanyAttribute", null),
+            Length = Model.CompanyAttributeValueSearchModel.PageSize,
+            LengthMenu = Model.CompanyAttributeValueSearchModel.AvailablePageSizes,
+            ColumnCollection = new List<ColumnProperty>
+            {
+                new ColumnProperty(nameof(CompanyAttributeValueModel.Name))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Values.Fields.Name").Text
+                },
+                new ColumnProperty(nameof(CompanyAttributeValueModel.IsPreSelected))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Values.Fields.IsPreSelected").Text,
+                    Width = "100",
+                    ClassName = NopColumnClassDefaults.CenterAll,
+                    Render = new RenderBoolean()
+                },
+                new ColumnProperty(nameof(CompanyAttributeValueModel.DisplayOrder))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Values.Fields.DisplayOrder").Text,
+                    Width = "100",
+                    ClassName =  NopColumnClassDefaults.CenterAll
+                },
+                new ColumnProperty(nameof(CompanyAttributeValueModel.Id))
+                {
+                    Title = T("Admin.Common.Edit").Text,
+                    Width = "100",
+                    ClassName =  NopColumnClassDefaults.Button,
+                    Render = new RenderCustom("renderColumnEdit")
+                },
+                new ColumnProperty(nameof(CompanyAttributeValueModel.Id))
+                {
+                    Title = T("Admin.Common.Delete").Text,
+                    Width = "100",
+                    Render = new RenderButtonRemove(T("Admin.Common.Delete").Text),
+                    ClassName =  NopColumnClassDefaults.Button
+                }
+            }
+        })
+    
+    <script>
+        function renderColumnEdit(data, type, row, meta) {
+            return '<button onclick=\"javascript:OpenWindow(\'@Url.Content("~/Admin/CompanyAttribute/ValueEditPopup/")' 
+            + data + '?btnId=btnRefresh&formId=companyattribute-form\', 800, 400, true); return false;\" class="btn btn-default"><i class="fas fa-pencil-alt"></i>@T("Admin.Common.Edit").Text</button>';
+        }
+        $(document).ready(function () {
+            $('#btnRefresh').click(function () {
+                //refresh grid
+                updateTable('#companyattributevalues-grid');
+
+                //return false to don't reload a page
+                return false;
+            });
+        });
+    </script>    
+    </div>
+    <div class="card-footer">
+        <button type="submit" id="btnAddNewValue" onclick="javascript:OpenWindow('@(Url.Action("ValueCreatePopup", "CompanyAttribute", 
+            new { companyAttributeId = Model.Id, btnId = "btnRefresh", formId = "companyattribute-form" }))', 800, 400, true); return false;" class="btn btn-primary">
+            @T("Plugins.Apollo.Manager.CompanyAttributes.Values.AddNew")
+        </button>
+        <button type="submit" id="btnRefresh" style="display:none"></button>
+    </div>
+}
+else
+{
+    <div class="card-body">
+        @T("Plugins.Apollo.Manager.CompanyAttributes.Values.SaveBeforeEdit")
+    </div>
+}

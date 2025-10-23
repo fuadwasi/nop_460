@@ -1,0 +1,178 @@
+﻿@model CustomerMergeSearchModel
+
+@{
+    Layout = "_AdminPopupLayout";
+    var customerId = Model.Id;
+}
+
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <div class="content-header clearfix">
+        <h1 class="float-left">
+            @T("Plugins.Apollo.Manager.Customers.SelectMerge")
+        </h1>
+        <div class="float-right">
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#myMergeCustomers">
+                @T("Plugins.Apollo.Manager.Customers.Merge")
+            </button>
+        </div>
+    </div>
+
+    if (ViewBag.RefreshPage == true)
+    {
+        <script type="text/javascript">
+            try {
+                $("#@(ViewBag.btnId)", window.opener.document).click();
+            }
+            catch (e) {
+                Console.log(e);
+            }
+            window.close();
+        </script>
+    }
+}
+<div class="content">
+    <div class="form-horizontal">
+        <div class="cards-group">
+            <div class="card card-default">
+                <div class="card-body">
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <nop-label asp-for="SearchEmail" />
+                        </div>
+                        <div class="col-md-6">
+                            <nop-editor asp-for="SearchEmail" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <nop-label asp-for="SearchFirstName" />
+                        </div>
+                        <div class="col-md-4">
+                            <nop-editor asp-for="SearchFirstName" />
+                        </div>
+                    </div>
+                    <div class="form-group row">
+                        <div class="col-md-4">
+                            <nop-label asp-for="SearchLastName" />
+                        </div>
+                        <div class="col-md-4">
+                            <nop-editor asp-for="SearchLastName" />
+                        </div>
+                    </div>
+                    <div class="form-group row" style="display:none">
+                        <div class="col-md-4">
+                            <nop-label asp-for="Id" />
+                        </div>
+                        <div class="col-md-4">
+                            <nop-editor asp-for="Id" />
+                        </div>
+                    </div>
+                    <div class="form-group row" style="display:none">
+                        <div class="col-md-4">
+                            <nop-label asp-for="SelectedCustomerRoleId" />
+                        </div>
+                        <div class="col-md-8">
+                            <nop-editor asp-for="SelectedCustomerRoleId" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="text-center col-12">
+                            <button type="button" id="search-customers" class="btn btn-primary btn-search">
+                                <i class="fas fa-search"></i>
+                                @T("Admin.Common.Search")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                @{
+                    var gridModel = new DataTablesModel
+                    {
+                        Name = "search-customers-grid",
+                        UrlRead = new DataUrl("SearchCustomerList", "ApolloManager", null),
+                        SearchButtonId = "search-customers",
+                        Length = Model.PageSize,
+                        LengthMenu = Model.AvailablePageSizes,
+                        Filters = new List<FilterParameter>
+                        {
+                            new FilterParameter(nameof(Model.Id)),
+                            new FilterParameter(nameof(Model.SelectedCustomerRoleId)),
+                            new FilterParameter(nameof(Model.SearchEmail)),
+                            new FilterParameter(nameof(Model.SearchFirstName)),
+                            new FilterParameter(nameof(Model.SearchLastName)),
+                        }
+                    };
+                    gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Id))
+                    {
+                        IsMasterCheckBox = true,
+                        Render = new RenderCheckBox("checkbox_customers"),
+                        ClassName = NopColumnClassDefaults.CenterAll,
+                        Width = "30"
+                    });
+                    gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Email))
+                    {
+                        Title = T("Admin.Customers.Customers.Fields.Email").Text
+                    });
+                    gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.FullName))
+                    {
+                        Title = T("Admin.Customers.Customers.Fields.FullName").Text
+                    });
+                    if (Model.PhoneEnabled)
+                    {
+                        gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Phone))
+                        {
+                            Title = T("Admin.Customers.Customers.Fields.Phone").Text
+                        });
+                    }
+                    gridModel.ColumnCollection.Add(new ColumnProperty(nameof(CustomerModel.Active))
+                    {
+                        Title = T("Admin.Customers.Customers.Fields.Active").Text,
+                        Width = "70",
+                        ClassName = NopColumnClassDefaults.CenterAll,
+                        Render = new RenderBoolean()
+                    });
+                }
+                @await Html.PartialAsync("Table", gridModel)
+            </div>
+        </div>
+    </div>
+</div>
+
+<form asp-controller="ApolloManager" asp-action="MergeSelectedCustomers" method="post" id="MergeCustomers-selected-form">
+    <input type="hidden" id="selectedIds" name="selectedIds" value="" />
+</form>
+
+<script>
+    $(document).ready(function () {
+        $('#mergecustomers').click(function (e) {
+            e.preventDefault();
+            var ids = @customerId + "," + selectedIds.join(",");
+            $('#MergeCustomers-selected-form #selectedIds').val(ids);
+            $('#MergeCustomers-selected-form').submit();
+            return false;
+        });
+    });
+</script>
+
+<div id="myMergeCustomers" class="modal fade" role="dialog">
+    <div class="modal-dialog">
+        <!-- Modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Are you sure?</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>@T("Plugins.Apollo.manager.Customers.MergeConfirmation")</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">No, Cancel</button>
+                <button type="button" class="btn btn-primary" name="mergecustomers" id="mergecustomers">Yes</button>
+            </div>
+        </div>
+
+    </div>
+</div>

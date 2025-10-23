@@ -1,0 +1,81 @@
+﻿@model CustomerScopeConfigurationModel
+
+@inject Nop.Core.IWebHelper webHelper
+
+@{
+    var returnUrl = webHelper.GetRawUrl(Context.Request);
+    var customers = Model.Customers.Select(customer => new SelectListItem
+    {
+        Text = customer.EntityName,
+        Value = Url.Action("ChangeCustomerScopeConfiguration", "EntityGroup", new { customerid = customer.CustomerId, returnUrl }, webHelper.GetCurrentRequestProtocol()),
+        Selected = customer.CustomerId.Equals(Model.CustomerId)
+    }).ToList();
+
+    if (customers.Count() > 1 || Model.IsSupervisor)
+    {
+        customers.Insert(0, new SelectListItem
+        {
+            Text = T("Plugins.Apollo.Manager.CustomerScope.AllCustomers").Text,
+            Value = Url.Action("ChangeCustomerScopeConfiguration", "EntityGroup", new { customerid = 0, returnUrl }, webHelper.GetCurrentRequestProtocol()),
+            Selected = 0.Equals(Model.CustomerId)
+        });
+    }
+
+    var customerGroups = Model.CustomerGroupMembers.Select(customer => new SelectListItem
+    {
+        Text = customer.EntityName,
+        Value = Url.Action("ChangeGroupCustomerScopeConfiguration", "EntityGroup", new { customerid = customer.CustomerId, returnUrl }, webHelper.GetCurrentRequestProtocol()),
+        Selected = customer.CustomerId.Equals(Model.CustomerId)
+    }).ToList();
+
+    customerGroups.Insert(0, new SelectListItem
+    {
+        Text = T("Plugins.Apollo.Manager.CustomerScope.SelectGroupCustomer").Text,
+        Value = Url.Action("ChangeGroupCustomerScopeConfiguration", "EntityGroup", new { customerid = 0, returnUrl }, webHelper.GetCurrentRequestProtocol()),
+        Selected = 0.Equals(Model.CustomerId)
+    });
+}
+
+<style>
+    .group-body {
+        -ms-flex: 1 1 auto;
+        flex: 1 1 auto;
+        min-height: 1px;
+        padding: 0.7rem 0.25rem 0.25rem 1rem;
+    }
+
+        .group-body .control-label {
+            padding: 0.5rem 0.25rem 0.5rem 1rem;
+        }
+</style>
+
+@if (Model.DisplayControl)
+{
+    <div class="cards-group">
+        <div class="card card-default">
+            <div class="group-body">
+                <div class="form-group row">
+                    <div class="col-md-2">
+                        <h4>
+                            @T("Plugins.Apollo.Manager.CustomerScope.CustomerScope")
+                        </h4>
+                    </div>
+                    <div class="col-sm-2 customer-scope-configuration">
+                        <label class="control-label">
+                            @T("Plugins.Apollo.Manager.CustomerScope.SelectCustomer")
+                        </label>
+                    </div>
+                    <div class="col-sm-4">
+                        <nop-select asp-for-name="customer-scope-configuration" asp-items="@customers" onchange="setLocation(this.value);" />
+                    </div>
+                    @if (Model.DisplayControlCustomerGroups)
+                    {
+                        <div class="col-sm-3">
+                            <nop-select asp-for-name="customer-group-scope-configuration" asp-items="@customerGroups" onchange="setLocation(this.value);" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

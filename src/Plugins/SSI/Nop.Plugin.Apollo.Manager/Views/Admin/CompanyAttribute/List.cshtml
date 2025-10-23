@@ -1,0 +1,58 @@
+﻿@model CompanyAttributeSearchModel
+
+<div class="card card-default">
+    <div class="card-header">
+        @T("Plugins.Apollo.Manager.CompanyAttributes")
+    </div>
+    <div class="card-body">
+        <p>
+            <em>@T("Plugins.Apollo.Manager.CompanyAttributes.Description")</em>
+        </p>
+        @await Html.PartialAsync("Table", new DataTablesModel
+        {
+            Name = "companyattributes-grid",
+            UrlRead = new DataUrl("List", "CompanyAttribute", null),
+            Length = Model.PageSize,
+            LengthMenu = Model.AvailablePageSizes,
+            ColumnCollection = new List<ColumnProperty>
+            {
+                new ColumnProperty(nameof(CompanyAttributeModel.Name))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Fields.Name").Text,
+                    Width = "300"
+                },
+                new ColumnProperty(nameof(CompanyAttributeModel.AttributeControlTypeName))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Fields.AttributeControlType").Text,
+                    Width = "200"
+                },
+                new ColumnProperty(nameof(CompanyAttributeModel.IsRequired))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Fields.IsRequired").Text,
+                    Width = "200",
+                    ClassName =  NopColumnClassDefaults.CenterAll,
+                    Render = new RenderBoolean()
+                },
+                new ColumnProperty(nameof(CompanyAttributeModel.DisplayOrder))
+                {
+                    Title = T("Plugins.Apollo.Manager.CompanyAttributes.Fields.DisplayOrder").Text,
+                    Width = "100",
+                    ClassName =  NopColumnClassDefaults.CenterAll
+                },
+                new ColumnProperty(nameof(CompanyAttributeModel.Id))
+                {
+                    Title = T("Admin.Common.Edit").Text,
+                    Width = "100",
+                    ClassName =  NopColumnClassDefaults.Button,
+                    Render = new RenderButtonEdit(new DataUrl("~/Admin/CompanyAttribute/Edit/"))
+                }
+            }
+        })
+    </div>
+    <div class="card-footer">
+        <a class="btn btn-primary" href="@Url.Action("Create", "CompanyAttribute")">
+            <i class="fas fa-plus-square"></i>
+            @T("Admin.Common.AddNew")
+        </a>
+    </div>
+</div>

@@ -1,0 +1,101 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <Copyright>Copyright © Select Systems International</Copyright>
+    <Company>Select Systems International - www.selectsystems.com.au</Company>
+    <Authors>Select Systems International</Authors>
+    <PackageLicenseUrl></PackageLicenseUrl>
+    <PackageProjectUrl>https://www.selectsystems.com.au/apollo_manager-plugin</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/SelectSystemsInternational/Nop.Plugin.Apollo.Manager.v44</RepositoryUrl>
+    <RepositoryType>Git</RepositoryType>
+    <!--Set this parameter to true to get the dlls copied from the NuGet cache to the output of your project.
+			You need to set this parameter to true if your plugin has a nuget package 
+			to ensure that the dlls copied from the NuGet cache to the output of your project-->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <AssemblyVersion>4.60.6.12</AssemblyVersion>
+    <FileVersion>4.60.6.12</FileVersion>
+    <OutputPath>..\..\..\Presentation\Nop.Web\Plugins\SSI.Apollo.Manager</OutputPath>
+    <OutDir>$(OutputPath)</OutDir>
+    <Version>4.60.6.12</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="plugin.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="logo.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Views\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Update="iTextSharp.LGPLv2.Core.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\Migrations\B2B Pricing\**" />
+    <Compile Remove="Services\CategoryCustomerRole\**" />
+    <Compile Remove="TagHelpers\**" />
+    <Compile Remove="Views\Admin\CategoryCustomerRole\**" />
+    <Content Remove="Views\Admin\CategoryCustomerRole\**" />
+    <EmbeddedResource Remove="Data\Migrations\B2B Pricing\**" />
+    <EmbeddedResource Remove="Services\CategoryCustomerRole\**" />
+    <EmbeddedResource Remove="TagHelpers\**" />
+    <EmbeddedResource Remove="Views\Admin\CategoryCustomerRole\**" />
+    <None Remove="Data\Migrations\B2B Pricing\**" />
+    <None Remove="Services\CategoryCustomerRole\**" />
+    <None Remove="TagHelpers\**" />
+    <None Remove="Views\Admin\CategoryCustomerRole\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="Data\CategoryCustomerRoleBuilder.cs" />
+    <Compile Remove="Data\ProductSKUExtensionsRecordBuilder.cs" />
+    <Compile Remove="Domain\CategoryCustomerRole.cs" />
+    <Compile Remove="Domain\ProductSKUExtensions.cs" />
+    <Compile Remove="Factories\CategoryCustomerRoleModelFactory.cs" />
+    <Compile Remove="Factories\CustomCustomerModelFactory.cs" />
+    <Compile Remove="ManagerPaymentOrderPaymentProcessor.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Views\FrontView\Shared\Themes\Emporium\Customer\Info.cshtml" />
+    <None Remove="Views\FrontView\Shared\Themes\Emporium\Order\CustomerOrders.cshtml" />
+    <None Remove="Views\FrontView\Shared\Themes\Emporium\Order\Details.cshtml" />
+    <None Remove="Views\FrontView\Shared\Themes\Motion\Customer\Info.cshtml" />
+    <None Remove="Views\FrontView\Shared\Themes\Motion\Order\Details.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="iTextSharp.LGPLv2.Core" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Presentation\Nop.Web.Framework\Nop.Web.Framework.csproj" />
+    <ProjectReference Include="..\..\..\Presentation\Nop.Web\Nop.Web.csproj" />
+    <ClearPluginAssemblies Include="$(MSBuildProjectDirectory)\..\..\..\Build\ClearPluginAssemblies.proj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="iTextSharp.LGPLv2.Core.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Services\Order\" />
+  </ItemGroup>
+
+  <!-- This target execute after "Build" target -->
+  <Target Name="NopTarget" AfterTargets="Build">
+    <!-- Delete unnecessary libraries from plugins path -->
+    <MSBuild Projects="@(ClearPluginAssemblies)" Properties="PluginPath=$(MSBuildProjectDirectory)\$(OutDir)" Targets="NopClear" />
+  </Target>
+
+</Project>

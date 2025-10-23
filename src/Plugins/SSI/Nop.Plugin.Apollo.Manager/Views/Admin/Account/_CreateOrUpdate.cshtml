@@ -1,0 +1,36 @@
+﻿@model AccountModel
+
+@using Nop.Plugin.Apollo.Manager.Services
+
+@inject IApolloManagerService apolloManagerService
+
+<div asp-validation-summary="All"></div>
+<input asp-for="Id" type="hidden" />
+
+@{
+    var isSupervisor = await apolloManagerService.IsSupervisorAsync();
+
+    const string hideInfoBlockAccountDetails = "AccountPage.HideInfoBlock";
+    var customer = await workContext.GetCurrentCustomerAsync();
+    var hideInfoBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideInfoBlockAccountDetails);
+
+    const string hideTransactionsBlockAccountDetails = "AccountPage.HideTransactionsBlock";
+    var hideTransactionsBlock = await genericAttributeService.GetAttributeAsync<bool>(customer, hideTransactionsBlockAccountDetails);
+}
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(CompanyScopeConfigurationViewComponent))
+            <nop-cards id="account-cards">
+                <nop-card asp-name="account-info" asp-icon="fas fa-info" asp-title="@T("Plugins.Apollo.Manager.Account.Details")" asp-hide-block-attribute-name="@hideInfoBlockAccountDetails" asp-hide="@hideInfoBlock" asp-advanced="false">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Account/_CreateOrUpdate.Account.cshtml", Model)</nop-card>
+                @if (Model.Id > 0)
+                {
+                    <nop-card asp-name="account-transactions" asp-icon="far fa-user -book" asp-title="@T("Plugins.Apollo.Manager.Account.Transactions")" 
+                        asp-hide-block-attribute-name="@hideTransactionsBlockAccountDetails" asp-hide="@hideTransactionsBlock" 
+                        asp-advanced="true">@await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/Account/_CreateOrUpdate.AccountTransactions.cshtml", Model)</nop-card>
+                }
+            </nop-cards>
+        </div>
+    </div>
+</section>

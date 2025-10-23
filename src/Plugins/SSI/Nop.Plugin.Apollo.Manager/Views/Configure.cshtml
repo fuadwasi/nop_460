@@ -1,0 +1,245 @@
+﻿@model Nop.Plugin.Apollo.Manager.Models.ConfigurationModel
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+
+    //page title
+    ViewBag.Title = T("Plugins.Apollo.Manager.Configure").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.Configure");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugins.Apollo.Manager.Configure") -  @T("Plugins.Apollo.Manager.Menu")
+    </h1>
+</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+            <div class="card card-default">
+                <div class="card-body">
+                    <form asp-controller="ApolloManager" asp-action="Save" method="post">
+                        <nop-tabs id="apollo-configure">
+                            <nop-tab asp-name="apollo-operation-settings" asp-title="@T("Plugins.Apollo.Manager.Operations.Settings")" asp-default="true">
+                                <div>
+                                    @T("Plugins.Apollo.Manager.Operations.Note")
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="Enabled_OverrideForStore"
+                                                                     asp-input="Enabled" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="Enabled" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="Enabled" />
+                                        <span asp-validation-for="Enabled"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="SystemEmail" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="SystemEmail" />
+                                        <span asp-validation-for="SystemEmail"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="CompanyName" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="CompanyName" />
+                                        <span asp-validation-for="CompanyName"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="DefaultCreditAccountNumber" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <nop-editor asp-for="DefaultCreditAccountNumber" />
+                                        <span asp-validation-for="DefaultCreditAccountNumber"></span>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="TradeDebtorsAccountNumber" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="TradeDebtorsAccountNumber" />
+                                                <span asp-validation-for="TradeDebtorsAccountNumber"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="TradeCreditorsAccountNumber" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="TradeCreditorsAccountNumber" />
+                                                <span asp-validation-for="TradeCreditorsAccountNumber"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                            </div>
+                                            <div class="col-md-3">
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DefaultSalesAccountNumber" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DefaultSalesAccountNumber" />
+                                                <span asp-validation-for="DefaultSalesAccountNumber"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DefaultExpencesAccountNumber" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DefaultExpencesAccountNumber" />
+                                                <span asp-validation-for="DefaultExpencesAccountNumber"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="DeleteCustomerOnMerge_OverrideForStore"
+                                                                     asp-input="DeleteCustomerOnMerge" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="DeleteCustomerOnMerge" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="DeleteCustomerOnMerge" />
+                                        <span asp-validation-for="DeleteCustomerOnMerge"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="CreateCompanyOrders_OverrideForStore"
+                                                                     asp-input="CreateCompanyOrders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="CreateCompanyOrders" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="CreateCompanyOrders" />
+                                        <span asp-validation-for="CreateCompanyOrders"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AllowQuoteOrders_OverrideForStore"
+                                                                     asp-input="AllowQuoteOrders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AllowQuoteOrders" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="AllowQuoteOrders" />
+                                        <span asp-validation-for="AllowQuoteOrders"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-override-store-checkbox asp-for="AllowCreditOrders_OverrideForStore"
+                                                                     asp-input="AllowCreditOrders" asp-store-scope="@Model.ActiveStoreScopeConfiguration" />
+                                        <nop-label asp-for="AllowCreditOrders" />
+                                    </div>
+                                    <div class="col-md-1">
+                                        <nop-editor asp-for="AllowCreditOrders" />
+                                        <span asp-validation-for="AllowCreditOrders"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                            <nop-tab asp-name="apollo-configure-settings" asp-title="@T("Plugins.Apollo.Manager.Configure.Settings")" asp-default="false">
+                                <div>
+                                    <b>@T("Plugins.Apollo.Manager.Note.Restart")</b><br />
+                                    @T("Plugins.Apollo.Manager.Settings.Note")
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="TestMode" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="TestMode" />
+                                                <span asp-validation-for="TestMode"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteTablesonUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteTablesonUninstall" />
+                                                <span asp-validation-for="DeleteTablesonUninstall"></span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group row">
+                                            <div class="col-md-6">
+                                                <nop-label asp-for="DeleteConfigurationDataonUninstall" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <nop-editor asp-for="DeleteConfigurationDataonUninstall" />
+                                                <span asp-validation-for="DeleteConfigurationDataonUninstall"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="PublicKey" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="PublicKey" />
+                                        <span asp-validation-for="PublicKey"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-3">
+                                        <nop-label asp-for="PrivateKey" />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <nop-editor asp-for="PrivateKey" />
+                                        <span asp-validation-for="PrivateKey"></span>
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="save" class="btn bg-primary" value="@T("Admin.Common.Save")" />
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-md-9 col-md-offset-3">
+                                        <input type="submit" name="generate" class="btn bg-primary" value="@T("Plugins.Apollo.Manager.Generate.LanguagePack")" />
+                                    </div>
+                                </div>
+                            </nop-tab>
+                        </nop-tabs>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@*save selected tab name*@
+<input type="hidden" id="selected-tab-name" name="selected-tab-name" value="@(Html.GetSelectedTabName())">
+<script>
+    $(document).ready(function () {
+        bindBootstrapTabSelectEvent('apollo-configure');
+    });
+</script>

@@ -1,0 +1,34 @@
+﻿@model CompanyAttributeSearchModel
+
+@inject Nop.Core.IWebHelper webHelper
+
+@{
+    Layout = "~/Plugins/SSI.Apollo.Manager/Views/Shared/_CustomAdminLayout.cshtml";
+    //page title
+    ViewBag.Title = T("Plugins.Apollo.Manager.CompanyAttributes").Text;
+    //active menu item (system name)
+    NopHtml.SetActiveMenuItemSystemName("Nop.Plugin.Apollo.Manager.CompanyAttributes");
+}
+
+<div class="content-header clearfix">
+    <h1 class="float-left">
+        @T("Plugins.Apollo.Manager.CompanyAttributes")
+    </h1>
+    <div class="float-right">
+        &nbsp;
+    </div>
+</div>
+
+<section class="content">
+    <div class="container-fluid">
+        <div class="form-horizontal">
+            @await Component.InvokeAsync(typeof(StoreScopeConfigurationViewComponent))
+            <div class="card card-default">
+                <div class="card-body">
+                    @await Html.PartialAsync("~/Plugins/SSI.Apollo.Manager/Views/Admin/CompanyAttribute/List.cshtml", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

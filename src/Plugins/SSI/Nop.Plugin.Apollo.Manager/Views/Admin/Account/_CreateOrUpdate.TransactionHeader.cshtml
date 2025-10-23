@@ -1,0 +1,85 @@
+@using Nop.Plugin.Apollo.Manager.Domain.Accounts
+
+@{
+    var colour10 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Adjustment);
+    var colour20 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Cancel);
+    var colour30 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Credit);
+    var colour40 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Debit);
+    var colour50 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Discount);
+    var colour60 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Purchase);
+    var colour70 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Payment);
+    var colour80 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Receipt);
+    var colour90 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Refund);
+    var colour100 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Sale);
+    var colour110 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Tax);
+    var colour120 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Transfer);
+    var colour130 = await TransactionStatusExtensions.TransactionStatusColour((int)TransactionTypes.Void);
+}
+
+<style>
+
+    span.grid-report-item.colour10 {
+        background-color: @colour10;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour20 {
+        background-color: @colour20;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour30 {
+        background-color: @colour30;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour40 {
+        background-color: @colour40;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour50 {
+        background-color: @colour50;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour60 {
+        background-color: @colour60;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour70 {
+        background-color: @colour70;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour80 {
+        background-color: @colour80;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour90 {
+        background-color: @colour90;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour100 {
+        background-color: @colour100;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour110 {
+        background-color: @colour110;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour120 {
+        background-color: @colour120;
+        color: #fff;
+    }
+
+    span.grid-report-item.colour130 {
+        background-color: @colour130;
+        color: #fff;
+    }
+</style>
